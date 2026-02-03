@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Evolución de las Tecnologías Multiplataforma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+</head>
+
+<!--HTML -->
+<body>
+
+  <div class="page-grain"></div>
+
+  <header class="header">
+    <span class="header-eyebrow"><i class="fas fa-history"></i> Una historia tecnológica</span>
+    <h1 class="header-title">Tecnologías<br>Multiplataforma</h1>
+    <div class="header-rule"></div>
+    <p class="header-sub">De los primeros experimentos en los años '80 hasta el ecosistema actual,
+       un recorrido por los hitos que redefinieron cómo construimos software.</p>
+  </header>
+
+  <!-- Filtros por categoría -->
+  <nav class="filters" id="filters">
+    <button class="filter-btn active" data-cat="Todos"><i class="fas fa-layer-group"></i> Todos</button>
+    <button class="filter-btn" data-cat="Desktop"><i class="fas fa-desktop"></i> Desktop</button>
+    <button class="filter-btn" data-cat="Mobile"><i class="fas fa-mobile-alt"></i> Mobile</button>
+    <button class="filter-btn" data-cat="Gaming"><i class="fas fa-gamepad"></i> Gaming</button>
+    <button class="filter-btn" data-cat="Enterprise"><i class="fas fa-building"></i> Enterprise</button>
+  </nav>
+
+  <!-- Leyenda de eras -->
+  <div class="era-legend" id="eraLegend"></div>
+
+  <!-- Timeline -->
+  <section class="timeline-wrap">
+    <div class="timeline-line"></div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <!-- Pie -->
+  <footer class="footer">
+    <i class="fas fa-forward"></i>
+    <p>La evolución no se detuvo. Con la integración de IA, WebAssembly y frameworks cada vez más maduros,
+       el futuro apunta hacia un ecosistema donde la elección de plataforma sea completamente irrelevante
+       para el usuario final.</p>
+  </footer>
+
+</body>
+
+<!-- 
+     CSS
+      -->
+<style>
+  /*Variables & Reset */
+  :root {
+    --bg:          #0b0d11;
+    --bg-card:     #141620;
+    --bg-card-hover: #1a1d28;
+    --text-primary:#e8e4df;
+    --text-mid:    #9a958e;
+    --text-dim:    #5e5a55;
+    --accent-gold: #c8a96e;
+    --accent-blue: #6fa8dc;
+    --accent-amber:#e6b84a;
+    --accent-violet:#a47ae2;
+    --accent-green:#7ec86e;
+    --accent-teal: #56a8d4;
+
+    --era-precursor: var(--accent-gold);
+    --era-vm:        var(--accent-blue);
+    --era-hibrida:   var(--accent-amber);
+    --era-nativa:    var(--accent-violet);
+    --era-madura:    var(--accent-teal);
+
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body:    'Source Sans 3', sans-serif;
+    --font-mono:    'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /*Grain overlay */
+  .page-grain {
+    position: fixed; inset:0; z-index:999; pointer-events:none;
+    opacity: .035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  /*Ambient background*/
+  body::before {
+    content:'';
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 70% 40% at 50% 5%, rgba(100,80,180,.07) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 35% at 15% 85%, rgba(60,140,180,.05) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 85% 60%, rgba(200,169,110,.04) 0%, transparent 60%);
+  }
+
+  /*Header */
+  .header {
+    position: relative; z-index:1;
+    text-align: center;
+    padding: 72px 24px 36px;
+  }
+  .header-eyebrow {
+    display: inline-flex; align-items:center; gap:8px;
+    font-size:11px; letter-spacing:3.5px; text-transform:uppercase;
+    color: var(--text-dim); margin-bottom:16px;
+  }
+  .header-eyebrow i { font-size:10px; color: var(--accent-gold); }
+
+  .header-title {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 600; line-height:1.1; letter-spacing:-1px;
+    background: linear-gradient(135deg, #e8ddd0 0%, var(--accent-gold) 45%, #e8ddd0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-rule {
+    width:52px; height:2px; margin: 20px auto 0;
+    background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+  }
+  .header-sub {
+    color: var(--text-dim);
+    font-size:14.5px; line-height:1.8;
+    max-width:500px; margin:18px auto 0;
+    font-style: italic; font-weight:300;
+  }
+
+  /*Filters */
+  .filters {
+    position:relative; z-index:1;
+    display: flex; flex-wrap:wrap; gap:8px;
+    justify-content: center;
+    padding: 24px 20px 10px;
+  }
+  .filter-btn {
+    display:inline-flex; align-items:center; gap:6px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.09);
+    color: var(--text-mid);
+    padding: 7px 18px; border-radius:22px;
+    font-family: var(--font-body); font-size:13px;
+    cursor:pointer; letter-spacing:.4px;
+    transition: all .25s ease;
+  }
+  .filter-btn i { font-size:11px; }
+  .filter-btn:hover {
+    border-color: rgba(255,255,255,.2);
+    color: var(--text-primary);
+  }
+  .filter-btn.active {
+    background: var(--accent-gold);
+    border-color: var(--accent-gold);
+    color: #0c0e12; font-weight:600;
+  }
+  .filter-btn.active i { color:#0c0e12; }
+
+  /*Era Legend*/
+  .era-legend {
+    position:relative; z-index:1;
+    display:flex; flex-wrap:wrap; gap:20px;
+    justify-content:center;
+    padding: 18px 20px 32px;
+  }
+  .era-item {
+    display:flex; align-items:center; gap:7px;
+  }
+  .era-dot {
+    width:9px; height:9px; border-radius:50%;
+  }
+  .era-label {
+    font-size:11.5px; color: var(--text-dim); letter-spacing:.3px;
+  }
+
+  /*Timeline Wrapper*/
+  .timeline-wrap {
+    position:relative; z-index:1;
+    max-width:740px; margin: 0 auto;
+    padding: 0 24px 60px;
+  }
+
+  /* vertical gradient line */
+  .timeline-line {
+    position:absolute;
+    left: calc(24px + 18px); /* padding + half-dot */
+    top:0; bottom:0; width:2px;
+    background: linear-gradient(180deg,
+      var(--era-precursor) 0%,
+      var(--era-vm) 20%,
+      var(--era-hibrida) 40%,
+      var(--era-nativa) 60%,
+      var(--era-madura) 100%);
+    opacity: .45; border-radius:1px;
+    pointer-events: none;
+  }
+
+  /*Single Item*/
+  .timeline { position:relative; }
+
+  .tl-item {
+    display:flex; align-items:flex-start; gap:18px;
+    padding-left:38px; /* space for dot */
+    position:relative;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .55s ease, transform .55s ease;
+  }
+  .tl-item.visible {
+    opacity:1; transform:translateY(0);
+  }
+
+  /* Dot */
+  .tl-dot {
+    position:absolute; left:0; top:16px;
+    width:36px; height:36px; border-radius:50%;
+    background: var(--bg-card);
+    border: 2px solid var(--dot-color, var(--accent-gold));
+    display:flex; align-items:center; justify-content:center;
+    transition: background .3s, transform .3s, box-shadow .3s;
+    z-index:2; flex-shrink:0;
+  }
+  .tl-item.open .tl-dot {
+    background: var(--dot-color);
+    transform: scale(1.12);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--dot-color) 40%, transparent);
+  }
+
+  /* SVG icon inside dot */
+  .tl-dot svg {
+    width:18px; height:18px;
+  }
+  /* FA icon fallback */
+  .tl-dot i {
+    font-size:15px; color: var(--dot-color);
+  }
+  .tl-item.open .tl-dot i { color:#0c0e12; }
+
+  /* Card */
+  .tl-card {
+    flex:1;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius:12px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: background .3s, border-color .3s, box-shadow .3s;
+  }
+  .tl-card:hover {
+    background: rgba(255,255,255,.05);
+  }
+  .tl-item.open .tl-card {
+    background: var(--bg-card);
+    border-color: color-mix(in srgb, var(--dot-color) 25%, transparent);
+    box-shadow: 0 6px 28px color-mix(in srgb, var(--dot-color) 12%, transparent);
+  }
+  /* left accent stripe on highlighted items */
+  .tl-item[data-highlight="true"] .tl-card {
+    border-left: 3px solid var(--dot-color);
+  }
+  .tl-item[data-highlight="true"].open .tl-card {
+    border-left-color: transparent;
+  }
+
+  /* Card header row */
+  .tl-card-head {
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:10px;
+  }
+  .tl-card-meta {
+    display:flex; align-items:center; gap:10px;
+  }
+  .tl-year {
+    font-family: var(--font-mono);
+    font-size:13px; font-weight:500; letter-spacing:1px;
+    color: var(--dot-color);
+  }
+  .tl-tag {
+    font-size:10.5px; letter-spacing:.8px; text-transform:uppercase;
+    padding: 2px 10px; border-radius:10px;
+  }
+
+  .tl-chevron {
+    color: var(--text-dim); font-size:12px;
+    transition: transform .3s;
+  }
+  .tl-item.open .tl-chevron { transform: rotate(180deg); }
+
+  /* Title */
+  .tl-title {
+    font-family: var(--font-display);
+    font-size:17px; font-weight:600; letter-spacing:-.2px;
+    color: var(--text-mid);
+    margin-top:10px;
+    transition: color .3s;
+  }
+  .tl-item.open .tl-title { color: var(--text-primary); }
+
+  /* Description*/
+  .tl-desc {
+    overflow: hidden;
+    max-height: 0; opacity:0;
+    transition: max-height .45s ease, opacity .3s ease .1s;
+  }
+  .tl-item.open .tl-desc {
+    max-height:200px; opacity:1;
+  }
+  .tl-desc p {
+    font-size:13.5px; line-height:1.8;
+    color: var(--text-mid);
+    margin-top:10px;
+  }
+
+  /*Footer */
+  .footer {
+    position:relative; z-index:1;
+    max-width:520px; margin: 0 auto;
+    text-align:center;
+    padding: 28px 24px 60px;
+    border-top: 1px solid rgba(255,255,255,.07);
+  }
+  .footer i {
+    color: var(--accent-teal); font-size:14px; margin-bottom:12px; display:block;
+  }
+  .footer p {
+    color: var(--text-dim);
+    font-size:13px; line-height:1.8; font-style:italic;
+  }
+
+  /*aqui se ajusta a la pantalla...*/
+  @media (max-width: 480px) {
+    .tl-item { padding-left:34px; }
+    .tl-dot  { width:30px; height:30px; }
+    .tl-dot svg { width:15px; height:15px; }
+    .timeline-line { left: calc(24px + 15px); }
+    .tl-card { padding:14px 16px; }
+  }
+</style>
+
+<!--JAVASCRIPT-->
+<script>
+(function(){
+
+  /* ── Data ───────────────────────────────────── */
+  const ERAS = [
+    { label:"Precursores",            color:"#c8a96e" },
+    { label:"Era de la Máquina Virtual", color:"#6fa8dc" },
+    { label:"Era Híbrida",            color:"#e6b84a" },
+    { label:"Era Nativa Reimaginada", color:"#a47ae2" },
+    { label:"Era Multiplatforma Madura", color:"#56a8d4" }
+  ];
+
+  /* SVG strings — one per technology / event */
+  const SVG = {
+    bbs: `<svg viewBox="0 0 24 24" fill="none" stroke="#c8a96e" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+    bulb: `<svg viewBox="0 0 24 24" fill="none" stroke="#c8a96e" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-7 7c0 3 2 5 3.5 6.5.5.5.5 1.5.5 1.5h6s0-1 .5-1.5C16.5 14 19 12 19 9a7 7 0 00-7-7z"/></svg>`,
+    java: `<svg viewBox="0 0 24 24" fill="#6fa8dc"><path d="M8.8 19.8c-.3.1-.2.3.1.2.3-.1.5-.2.7-.3.3-.1.2-.3-.1-.2-.3.1-.5.2-.7.3zm.9-.5c-.6.2-.6.5.1.3.4-.1.8-.3 1-.4.3-.2.2-.4-.1-.2-.3.1-.7.2-1 .3zm1.8-.4c-.9.3-.9.7.1.4.4-.1.7-.3.9-.4.3-.2.3-.5-.1-.3-.3.1-.6.2-.9.3zM8 20.5c-.5.2-.5.4.1.2.3-.1.5-.2.7-.4.2-.2.3-.4-.1-.2-.3.2-.5.3-.7.4zm2.2-.6c-.7.3-.7.5.1.3.3-.1.6-.3.8-.4.3-.2.3-.5-.1-.3-.3.2-.6.3-.8.4zm-3.1 1.3c-.4.2-.4.3.1.2l.6-.3c.3-.1.3-.3-.1-.2-.3.1-.5.2-.6.3zM12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"/></svg>`,
+    qt: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="#c8a96e" stroke-width="2"/><text x="5.5" y="16" font-family="Arial" font-size="10" font-weight="bold" fill="#c8a96e">Qt</text></svg>`,
+    gamepad: `<svg viewBox="0 0 24 24" fill="none" stroke="#93c47d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 4H7a3 3 0 00-3 3v6a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3z"/><circle cx="8.5" cy="10" r="1" fill="#93c47d"/><circle cx="11.5" cy="7" r="1" fill="#93c47d"/><circle cx="14.5" cy="10" r="1" fill="#93c47d"/><circle cx="11.5" cy="13" r="1" fill="#93c47d"/></svg>`,
+    phonegap: `<svg viewBox="0 0 24 24" fill="none"><rect x="7" y="2" width="10" height="20" rx="2" stroke="#e6b84a" stroke-width="2" fill="none"/><circle cx="12" cy="19" r="1" fill="#e6b84a"/><path d="M9 5h6" stroke="#e6b84a" stroke-width="1.5" stroke-linecap="round"/><path d="M10 8l2 2 2-2" stroke="#e6b84a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    cordova: `<svg viewBox="0 0 24 24" fill="none"><rect x="7" y="2" width="10" height="20" rx="2" stroke="#e6b84a" stroke-width="2" fill="none"/><path d="M10 10l2-2 2 2" stroke="#e6b84a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 14l2 2 2-2" stroke="#e6b84a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    xamarin: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#a47ae2" stroke-width="2"/><text x="7.5" y="16.5" font-family="Arial" font-size="11" font-weight="bold" fill="#a47ae2">X</text></svg>`,
+    reactNative: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.5" stroke="#61dafb" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4" stroke="#61dafb" stroke-width="1.8" transform="rotate(0 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" stroke="#61dafb" stroke-width="1.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" stroke="#61dafb" stroke-width="1.8" transform="rotate(120 12 12)"/></svg>`,
+    flutter: `<svg viewBox="0 0 24 24" fill="none"><polygon points="14,2 22,10 14,18" fill="#54C5F8"/><polygon points="14,10 22,18 14,22 10,18" fill="#0175C2"/><polygon points="10,14 14,18 10,22 6,18" fill="#54C5F8" opacity=".6"/></svg>`,
+    kotlin: `<svg viewBox="0 0 24 24" fill="none"><path d="M3 3h18v18H3z" fill="none" stroke="#f431b9" stroke-width="1.5" rx="2"/><path d="M6 18l6-6-6-6h4l4 4 4-4h2l-6 6 6 6h-2l-4-4-4 4z" fill="#f431b9"/></svg>`,
+    dotnet: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="12" rx="2" stroke="#a47ae2" stroke-width="1.8"/><text x="5.5" y="16" font-family="Arial" font-size="9" font-weight="bold" fill="#a47ae2">.NET</text></svg>`,
+    maui: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="12" rx="2" stroke="#56a8d4" stroke-width="1.8"/><circle cx="8" cy="12" r="2" fill="#56a8d4" opacity=".5"/><circle cx="12" cy="12" r="2" fill="#56a8d4"/><circle cx="16" cy="12" r="2" fill="#56a8d4" opacity=".7"/></svg>`,
+    checkmark: `<svg viewBox="0 0 24 24" fill="none" stroke="#56a8d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+    star: `<svg viewBox="0 0 24 24" fill="#56a8d4"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`,
+    cross: `<svg viewBox="0 0 24 24" fill="none" stroke="#56a8d4" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  };
+
+  const TIMELINE = [
+    { year:"1984",    era:0, cat:"Gaming",    color:"#c8a96e", highlight:false, svg:"bbs",
+      title:"Islands of Kesmai — Cross-play en BBS",
+      desc:"El RPG \"Islands of Kesmai\" conecta usuarios de distintos sistemas a través del servicio BBS de CompuServe, prefigurando la idea de jugar sin importar la plataforma." },
+    { year:"1990–91", era:0, cat:"Desktop",   color:"#c8a96e", highlight:false, svg:"bulb",
+      title:"Concepción de Qt",
+      desc:"Haavard Nord y Eirik Chambe-Eng conciben Qt con la visión explícita de crear un framework de GUI en C++ que funcione en Unix, Mac y Windows sin cambiar el código subyacente." },
+    { year:"1995",    era:1, cat:"Desktop",   color:"#6fa8dc", highlight:true,  svg:"java",
+      title:"Java y \"Write Once, Run Anywhere\"",
+      desc:"Sun Microsystems lanza Java junto con la JVM. El lema WORA define la filosofía fundamental del desarrollo multiplataforma: compilar código una vez y ejecutarlo en cualquier dispositivo con una JVM instalada." },
+    { year:"1995",    era:1, cat:"Desktop",   color:"#6fa8dc", highlight:false, svg:"qt",
+      title:"Qt 0.90 — Primer lanzamiento público",
+      desc:"El 20 de mayo, Trolltech publica oficialmente Qt 0.90 para X11/Linux. El framework atrae a proyectos grandes como KDE y se convierte en referencia de desarrollo de GUI multiplataforma en C++." },
+    { year:"2007",    era:1, cat:"Gaming",    color:"#6fa8dc", highlight:false, svg:"gamepad",
+      title:"Shadowrun — Cross-play PC / Xbox 360",
+      desc:"FASA Studio publica Shadowrun permitiendo que jugadores de PC y Xbox 360 compitan en los mismos servidores, siendo uno de los primeros juegos AAA en implementar cross-play de manera significativa." },
+    { year:"2008",    era:2, cat:"Mobile",    color:"#e6b84a", highlight:true,  svg:"phonegap",
+      title:"Nacimiento de PhoneGap",
+      desc:"Ingenieros de Nitobi experimentan con WebView como contenedor para aplicaciones web en dispositivos nativos durante un campamento de desarrollo en San Francisco. El experimento funciona y nace la primera solución híbrida seria para mobile." },
+    { year:"2011",    era:2, cat:"Mobile",    color:"#e6b84a", highlight:false, svg:"cordova",
+      title:"Adobe compra Nitobi → Apache Cordova",
+      desc:"Adobe adquiere Nitobi y dona el código fuente a la Apache Software Foundation, que lo renombra Apache Cordova. El proyecto establece el modelo de desarrollo híbrido (HTML5 + Native Wrapper) como paradigma de la industria." },
+    { year:"2011",    era:2, cat:"Mobile",    color:"#e6b84a", highlight:false, svg:"xamarin",
+      title:"Xamarin — C# en todas partes",
+      desc:"Se lanza Xamarin, permitiendo crear apps para iOS y Android usando C# y .NET. Es el primer framework importante que compila código compartido a código nativo, elevando el estándar de rendimiento en el desarrollo multiplataforma." },
+    { year:"2015",    era:3, cat:"Mobile",    color:"#a47ae2", highlight:true,  svg:"reactNative",
+      title:"React Native — JavaScript al nivel nativo",
+      desc:"Facebook abre al público React Native tras un hackathon interno. Los millones de desarrolladores web de JavaScript pueden construir apps móviles que renderizen componentes nativos reales. Marca el inicio de la era moderna del desarrollo multiplataforma." },
+    { year:"2016",    era:3, cat:"Enterprise", color:"#a47ae2", highlight:false, svg:"xamarin",
+      title:"Microsoft adquiere Xamarin",
+      desc:"Microsoft integra Xamarin en Visual Studio y lo ofrece de forma gratuita, democratizando el acceso al desarrollo multiplataforma con C#. La integración con el ecosistema .NET lo convierte en referencia para proyectos empresariales." },
+    { year:"2017",    era:3, cat:"Mobile",    color:"#a47ae2", highlight:true,  svg:"flutter",
+      title:"Flutter — Renderizado propio, rendimiento nativo",
+      desc:"Google presenta Flutter con un enfoque radicalmente diferente: en lugar de usar componentes nativos, tiene su propio motor de renderizado (Skia) que dibuja directamente en la pantalla, logrando experiencia visual consistente y rendimiento cercano al nativo." },
+    { year:"2018",    era:3, cat:"Mobile",    color:"#a47ae2", highlight:false, svg:"flutter",
+      title:"Flutter 1.0 — Estabilidad oficial",
+      desc:"Flutter sale de beta. Proyectos como Alibaba, Google Pay y eBay Motors lo adoptan rápidamente, validando que un framework multiplataforma puede competir directamente con desarrollo nativo en rendimiento y experiencia de usuario." },
+    { year:"2018",    era:3, cat:"Gaming",    color:"#a47ae2", highlight:false, svg:"gamepad",
+      title:"Sony abre cross-play en PlayStation",
+      desc:"Tras años de resistencia, Sony permite cross-platform play en PS4 comenzando con Fortnite. La unificación de ecosistemas pasa de ser una aspiración técnica a una expectativa del usuario." },
+    { year:"2020",    era:4, cat:"Mobile",    color:"#56a8d4", highlight:false, svg:"kotlin",
+      title:"Kotlin Multiplatform",
+      desc:"JetBrains lanza Kotlin Multiplatform (KMP): comparte la lógica de negocio entre plataformas pero mantiene UIs nativas. Representa la síntesis del debate \"cross-platform vs. native\"." },
+    { year:"2022",    era:4, cat:"Enterprise", color:"#56a8d4", highlight:false, svg:"maui",
+      title:".NET MAUI — El sucesor de Xamarin",
+      desc:"Microsoft publica .NET MAUI (Multi-platform App UI). Heredera de Xamarin.Forms, amplía el alcance a iOS, Android, macOS y Windows desde un solo codebase en C#, con la visión de desarrollo multiplataforma unificado." },
+    { year:"2023",    era:4, cat:"Mobile",    color:"#56a8d4", highlight:false, svg:"checkmark",
+      title:"KMP alcanza estado estable",
+      desc:"Kotlin Multiplatform deja de ser experimental. El ecosistema de librerías crece y Google anuncia soporte oficial, consolidando KMP como alternativa séria para compartir código sin sacrificar la experiencia nativa." },
+    { year:"2024",    era:4, cat:"Enterprise", color:"#56a8d4", highlight:false, svg:"cross",
+      title:"Fin de Xamarin / React Native 0.74",
+      desc:"Microsoft termina el soporte oficial de Xamarin en mayo 2024, cerrando un capítulo clave. Al mismo tiempo, React Native 0.74 introduce mejoras sustanciales de rendimiento, demostrando la madurez del ecosistema." },
+    { year:"2025–26", era:4, cat:"Mobile",    color:"#56a8d4", highlight:true,  svg:"star",
+      title:"El presente — Un mercado consolidado",
+      desc:"Flutter lidera con ~46% de adopción, React Native domina el ecosistema JS, KMP crece con soporte de Google, y .NET MAUI matura en entornos empresariales. El debate \"nativo vs. cross-platform\" ha sido definitivamente superado." }
+  ];
+
+  /*Render era legend*/
+  const legendEl = document.getElementById('eraLegend');
+  ERAS.forEach(era => {
+    legendEl.innerHTML += `
+      <div class="era-item">
+        <div class="era-dot" style="background:${era.color}; box-shadow:0 0 6px ${era.color}55;"></div>
+        <span class="era-label">${era.label}</span>
+      </div>`;
+  });
+
+  /*Render timeline cards*/
+  const timelineEl = document.getElementById('timeline');
+
+  function renderCards(list) {
+    timelineEl.innerHTML = '';
+    list.forEach((item, i) => {
+      const tagBg  = item.color + '22';
+      const tagClr = item.color;
+      timelineEl.innerHTML += `
+        <div class="tl-item" data-cat="${item.cat}" data-highlight="${item.highlight}" style="--dot-color:${item.color}; transition-delay:${i*0.06}s;">
+          <div class="tl-dot">${SVG[item.svg] || `<i class="fas fa-circle"></i>`}</div>
+          <div class="tl-card">
+            <div class="tl-card-head">
+              <div class="tl-card-meta">
+                <span class="tl-year">${item.year}</span>
+                <span class="tl-tag" style="background:${tagBg}; color:${tagClr};">${item.cat}</span>
+              </div>
+              <span class="tl-chevron"><i class="fas fa-chevron-down"></i></span>
+            </div>
+            <h3 class="tl-title">${item.title}</h3>
+            <div class="tl-desc"><p>${item.desc}</p></div>
+          </div>
+        </div>`;
+    });
+    // stagger visible
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.tl-item').forEach((el, i) => {
+        setTimeout(() => el.classList.add('visible'), i * 80);
+      });
+    });
+  }
+
+  renderCards(TIMELINE);
+
+  /* ── Toggle open / close ────────────────────── */
+  timelineEl.addEventListener('click', function(e) {
+    const card = e.target.closest('.tl-card');
+    if (!card) return;
+    const item = card.closest('.tl-item');
+    const wasOpen = item.classList.contains('open');
+    // close all
+    document.querySelectorAll('.tl-item.open').forEach(el => el.classList.remove('open'));
+    // toggle clicked
+    if (!wasOpen) item.classList.add('open');
+  });
+
+  /* ── Filter logic ─────────────────────────── */
+  document.getElementById('filters').addEventListener('click', function(e) {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    // active state
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.cat;
+    const filtered = cat === 'Todos' ? TIMELINE : TIMELINE.filter(t => t.cat === cat);
+    renderCards(filtered);
+  });
+
+})();
+</script>
+</html>
